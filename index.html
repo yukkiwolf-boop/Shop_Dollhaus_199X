@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dollhaus 199X</title>
+
+  <!-- Tailwind + EmailJS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@2.6.4/dist/email.min.js"></script>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ---------- variables & base ---------- */
+    :root{
+      --bg:#1a0606;
+      --muted:#0b0b0b;
+      --accent1:#ff003c;
+      --accent2:#a600ff;
+      --accent3:#00f7ff;
+      --gothic:'UnifrakturCook', cursive;
+      --glass: rgba(12,10,10,0.6);
+    }
+    html,body{height:100%;margin:0;background:var(--bg);color:#fff;font-family:'Poppins',system-ui,Arial;overflow-x:hidden}
+    a{color:inherit}
+
+    /* ---------- neon & gothic title ---------- */
+    .neon{background:linear-gradient(45deg,#d431d4,#1ea1a1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .gothic-title{font-family:var(--gothic);font-size:3.6rem;font-weight:700;letter-spacing:2px;background:linear-gradient(90deg,var(--accent1),var(--accent2),var(--accent3));background-size:300% 300%;-webkit-background-clip:text;color:transparent;animation:glowmove 6s ease-in-out infinite,pulse 3s ease-in-out infinite;text-align:center;margin:0}
+    @keyframes glowmove{0%{background-position:3% 50%}50%{background-position:100% 50%}100%{background-position:30% 50%}}
+    @keyframes pulse{0%{text-shadow:2px 2px 5px #000}50%{text-shadow:2px 2px 20px #5c0a78}100%{text-shadow:2px 2px 5px #000}}
+
+    .line-through-gray{text-decoration:line-through;color:#161212}
+    .product-price{color:#ff69b4;font-weight:800}
+
+    /* ---------- fog / base decorations ---------- */
+    .fog{position:fixed;top:0;left:0;width:200%;height:120%;background: url('https://images.unsplash.com/photo-1505685296765-3a2736de412f?auto=format&fit=crop&w=1200&q=60') repeat;opacity:0.045;animation:fogmove 60s linear infinite;z-index:0;pointer-events:none}
+    .fog2{animation-duration:120s;opacity:0.03}
+    .fog3{animation-duration:90s;opacity:0.02}
+    @keyframes fogmove{from{transform:translate(0,0)}to{transform:translate(-420px,-220px)}}
+
+    .gothic-float{position:absolute;opacity:0.09;animation:float 10s ease-in-out infinite;font-size:22px;pointer-events:none}
+    @keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-22px) rotate(8deg)}}
+
+    /* ---------- layout ---------- */
+    .container{max-width:1250px;margin:0 auto;padding:0 16px;position:relative;z-index:20}
+    header.hero{
+      height:420px;width:100%;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center;position:relative;overflow:hidden;border-bottom:1px solid rgba(255,255,255,0.02)
+    }
+    .hero-overlay{position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0.32), rgba(0,0,0,0.7));z-index:1}
+    .hero-content{position:relative;z-index:2;text-align:center;padding:20px}
+
+    /* skull corner */
+    .skull-corner{position:absolute;right:18px;top:18px;font-size:46px;opacity:0.65;animation:skullPulse 3s ease-in-out infinite;mix-blend-mode:screen}
+    @keyframes skullPulse{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+    /* ---------- sticky search & categories ---------- */
+    .sticky-filter{position:sticky;top:0;z-index:50;backdrop-filter: blur(6px);background:linear-gradient(180deg, rgba(8,6,6,0.55), rgba(8,6,6,0.88));border-bottom:1px solid rgba(255,255,255,0.03);padding:14px 0}
+    .search-wrap{display:flex;justify-content:center;gap:12px;align-items:center;padding:6px 12px}
+    .search-input{width:60%;max-width:760px;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:#0f0b0b;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,0.6)}
+    .cat-row{display:flex;gap:14px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+
+    /* ---------- category cards (wide rectangles) ---------- */
+    .cat-card{width:340px;height:96px;border-radius:10px;overflow:hidden;position:relative;cursor:pointer;border:1px solid rgba(255,255,255,0.04);transition:transform .22s ease, box-shadow .22s ease;display:flex;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,0.6)}
+    .cat-card .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:contrast(.85) brightness(.66)}
+    .cat-card .overlay{position:absolute;inset:0;background:linear-gradient(90deg, rgba(0,0,0,0.2), rgba(0,0,0,0.6));}
+    .cat-card .label{position:relative;z-index:3;padding:10px 18px;font-weight:700;font-family:var(--gothic);font-size:1.05rem;color:#ffd6f0;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+    .cat-card:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 20px 40px rgba(166,0,255,0.12)}
+    .cat-card .skull{font-size:20px;opacity:0.95;margin-right:6px;transform:translateY(0);transition:transform .25s ease}
+    .cat-card:hover .skull{transform:translateY(-4px) rotate(-6deg);text-shadow:0 0 10px rgba(255,0,60,0.9)}
+    .cat-active{outline:3px solid rgba(166,0,255,0.12);box-shadow:0 8px 30px rgba(166,0,255,0.08)}
+
+    /* ---------- products grid ---------- */
+    .products-grid{display:grid;grid-template-columns:repeat(1,1fr);gap:18px;padding:26px 0}
+    @media(min-width:640px){.products-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(min-width:900px){.products-grid{grid-template-columns:repeat(3,1fr)}}
+    @media(min-width:1150px){.products-grid{grid-template-columns:repeat(4,1fr)}}
+
+    .product-card{background:#111;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 10px 30px rgba(0,0,0,0.6);transition:transform .2s ease, box-shadow .2s ease}
+    .product-card:hover{transform:translateY(-8px);box-shadow:0 22px 44px rgba(166,0,255,0.08)}
+    .product-card img{width:100%;height:300px;object-fit:cover;border-radius:8px}
+    .product-info{padding-top:10px}
+    .product-title{font-weight:700}
+    .product-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+
+    /* ---------- quickview / checkout modal ---------- */
+    .modal{display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(0,0,0,0.75);z-index:80}
+    .modal .box{background:#111;padding:20px;border-radius:10px;width:92%;max-width:820px}
+
+    /* ---------- cart drawer ---------- */
+    .cart-drawer{position:fixed;right:-420px;top:0;height:100%;width:380px;background:#0b0b0b;border-left:1px solid rgba(255,255,255,0.03);z-index:90;padding:18px;transition:right .28s ease;overflow:auto}
+    .cart-drawer.open{right:0}
+    .cart-toggle{position:fixed;right:18px;top:18px;background:linear-gradient(90deg,var(--accent2),var(--accent1));color:#fff;border-radius:999px;padding:12px 14px;border:none;z-index:95;box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+    .cart-badge{background:#000;padding:3px 7px;border-radius:999px;margin-left:8px;border:1px solid rgba(255,255,255,0.06)}
+
+    /* ---------- floating skulls & crosses (background) ---------- */
+    .floating-svg { position:fixed; pointer-events:none; z-index:5; opacity:0.06; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.6)); }
+    .float-1{left:8%; top:20%; animation:drift1 22s linear infinite;}
+    .float-2{left:75%; top:10%; animation:drift2 32s linear infinite;}
+    .float-3{left:45%; top:70%; animation:drift3 40s linear infinite;}
+    @keyframes drift1 {0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-60px) rotate(6deg)}100%{transform:translateY(0) rotate(0)}}
+    @keyframes drift2 {0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-80px) rotate(-8deg)}100%{transform:translateY(0) rotate(0)}}
+    @keyframes drift3 {0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-40px) rotate(8deg)}100%{transform:translateY(0) rotate(0)}}
+
+    /* ---------- mouse glow effect ---------- */
+    .cursor-glow{
+      position:fixed;
+      left:0;top:0;
+      width:220px;height:220px;
+      border-radius:50%;
+      pointer-events:none;
+      transform:translate(-50%,-50%) scale(.9);
+      mix-blend-mode:screen;
+      z-index:60; opacity:0.65;
+      background: radial-gradient(circle at 30% 30%, rgba(166,0,255,0.18), rgba(255,0,60,0.12) 25%, rgba(0,0,0,0) 50%);
+      transition: width .12s ease, height .12s ease, opacity .12s ease;
+      will-change:transform, left, top;
+      filter: blur(28px) saturate(120%);
+    }
+    .cursor-glow.small{width:120px;height:120px;opacity:0.55;filter: blur(20px);}
+    .cursor-glow.hidden{opacity:0;transition:opacity .5s ease;}
+
+    /* ---------- helpers ---------- */
+    .btn{background:linear-gradient(90deg,var(--accent1),var(--accent2));padding:8px 12px;border-radius:8px;border:none;color:#fff;cursor:pointer}
+    .muted{color:rgba(255,255,255,0.6);font-size:0.95rem}
+    .rounded-sm{border-radius:6px}
+  </style>
+</head>
+<body>
+
+  <!-- fog layers -->
+  <div class="fog"></div>
+  <div class="fog fog2"></div>
+  <div class="fog fog3"></div>
+
+  <!-- floating skulls & crosses (SVGs) -->
+  <svg class="floating-svg float-1" width="160" height="160" viewBox="0 0 64 64" fill="none" aria-hidden>
+    <g fill="rgba(255,255,255,0.9)">
+      <path d="M32 4c6 0 11 5 11 11 0 3-1 6-3 8 0 3 2 4 2 8 0 7-12 11-12 11s-12-4-12-11c0-4 2-5 2-8-2-2-3-5-3-8 0-6 5-11 11-11z" fill="currentColor"></path>
+    </g>
+  </svg>
+
+  <svg class="floating-svg float-2" width="140" height="140" viewBox="0 0 64 64" fill="none" aria-hidden>
+    <g fill="rgba(255,255,255,0.9)">
+      <path d="M30 8h4v8h8v4h-8v8h-4v-8h-8v-4h8V8z" fill="currentColor"></path>
+    </g>
+  </svg>
+
+  <svg class="floating-svg float-3" width="120" height="120" viewBox="0 0 64 64" fill="none" aria-hidden>
+    <g fill="rgba(255,255,255,0.9)">
+      <path d="M32 6c4 0 8 3 8 8 0 2-1 4-2 6 2 2 3 4 3 7 0 6-9 9-9 9s-9-3-9-9c0-3 1-5 3-7-1-2-2-4-2-6 0-5 4-8 8-8z" fill="currentColor"></path>
+    </g>
+  </svg>
+
+  <!-- hero (user-provided model image) -->
+  <header class="hero" id="hero"
+    style="background-image:url('https://cdn.prod.website-files.com/67f65be7b5af2cf29f51f5a3/67fc26531e74cfaeef328ccf_C72FkjK_a3xiDaQPq9R-E_0f992ff4eceb40c09d6c052ea61e37a1.jpeg')">
+    <div class="hero-overlay"></div>
+    <div class="hero-content container">
+      <div class="skull-corner">☠</div>
+      <h1 class="gothic-title">DOLLHAUS 199X</h1>
+      <p class="muted" style="margin-top:8px">Grunge • Gothic • Alt • Y2K • Coquette — Curated street-romance & nocturnal looks.</p>
+    </div>
+  </header>
+
+  <!-- sticky search + category row -->
+  <div class="sticky-filter">
+    <div class="container">
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" type="search" placeholder="Search products (e.g. velvet, corset, boots)">
+        <button class="btn" onclick="clearSearch()">Clear</button>
+      </div>
+      <div class="cat-row" id="categoryRow"></div>
+    </div>
+  </div>
+
+  <!-- main products -->
+  <main class="container" style="padding-bottom:120px">
+    <section id="productsSection">
+      <div id="productsGrid" class="products-grid"></div>
+    </section>
+  </main>
+
+  <!-- quick view modal -->
+  <div id="quickViewModal" class="modal">
+    <div class="box">
+      <button onclick="closeQuickView()" style="float:right;background:none;border:none;color:#ddd;font-size:18px">✖</button>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <img id="quickViewImg" src="" style="width:320px;height:420px;object-fit:cover;border-radius:8px">
+        <div style="flex:1">
+          <h2 id="quickViewName" class="neon"></h2>
+          <p id="quickViewDesc" class="muted"></p>
+          <p><span id="quickViewOriginal" class="line-through-gray"></span> <span id="quickViewPrice" class="product-price"></span></p>
+          <div style="margin-top:12px">
+            <label class="muted">Size</label>
+            <select id="quickViewSize" style="display:block;padding:8px;margin-top:6px;background:#0a0a0a;color:#fff;border-radius:6px">
+              <option value="">Select</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option>
+            </select>
+          </div>
+          <button class="btn" style="margin-top:12px" onclick="addToCartFromQuickView()">Add to cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- checkout modal -->
+  <div id="checkoutModal" class="modal">
+    <div class="box">
+      <button onclick="closeCheckout()" style="float:right;background:none;border:none;color:#ddd;font-size:18px">✖</button>
+      <h2 class="neon">Checkout</h2>
+      <form id="checkoutForm" style="margin-top:12px">
+        <div style="display:grid;gap:8px">
+          <input name="name" required placeholder="Full name" style="padding:10px;background:#0b0b0b;border-radius:6px;border:1px solid rgba(255,255,255,0.04);color:#fff">
+          <input name="email" type="email" required placeholder="Email" style="padding:10px;background:#0b0b0b;border-radius:6px;border:1px solid rgba(255,255,255,0.04);color:#fff">
+          <input name="phone" required placeholder="Phone" style="padding:10px;background:#0b0b0b;border-radius:6px;border:1px solid rgba(255,255,255,0.04);color:#fff">
+          <input name="address" required placeholder="Address" style="padding:10px;background:#0b0b0b;border-radius:6px;border:1px solid rgba(255,255,255,0.04);color:#fff">
+          <select name="city" id="citySelect" onchange="updateShipping()" style="padding:10px;background:#0b0b0b;border-radius:6px;border:1px solid rgba(255,255,255,0.04);color:#fff">
+            <option value="">Select Area</option>
+            <option value="Metro Manila">Metro Manila</option>
+            <option value="Luzon">Luzon</option>
+            <option value="Visayas">Visayas</option>
+            <option value="Mindanao">Mindanao</option>
+          </select>
+          <div style="display:flex;justify-content:space-between">
+            <div>Shipping Fee: ₱<span id="shippingFee">0</span></div>
+            <div>Total: ₱<span id="checkoutTotal">0</span></div>
+          </div>
+          <button type="submit" class="btn">Place Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- cart toggle & drawer -->
+  <button class="cart-toggle" id="cartToggleBtn" onclick="toggleCart()">🛒 <span id="cartBadge" class="cart-badge">0</span></button>
+  <aside id="cartDrawer" class="cart-drawer" aria-hidden="true">
+    <h3 class="neon">Your Cart</h3>
+    <div id="cartItemsList" style="margin-top:12px"></div>
+    <div style="margin-top:14px;border-top:1px dashed rgba(255,255,255,0.03);padding-top:12px">
+      <div style="display:flex;justify-content:space-between"><span>Shipping</span><strong>₱<span id="cartShipping">0</span></strong></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px"><span>Total</span><strong>₱<span id="cartTotal">0</span></strong></div>
+      <div style="margin-top:12px">
+        <button class="btn" onclick="proceedToCheckout()">Proceed to Checkout</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- mouse-follow glow element -->
+  <div id="cursorGlow" class="cursor-glow"></div>
+
+  <script>
+    // ================= EmailJS init (replace with your ID) =================
+    emailjs.init('YOUR_EMAILJS_USER_ID');
+
+    // ================= Settings & State =================
+    const SHIPPING_RATES = { 'Metro Manila':180,'Luzon':150,'Visayas':120,'Mindanao':80 };
+    let FIRST_ORDER = true;
+    let cart = [];
+    let currentCategory = 'all';
+    let currentProductIndex = null;
+
+    // ================= Product Data (your provided list) =================
+    const SEED_PRODUCTS = [
+      // tops
+      {category:'tops', name:'Velvet Corset',desc:'Gothic velvet corset top.',img:'https://i.pinimg.com/1200x/15/c5/14/15c514656cf0883935aae99911d9f7fe.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Velvet Corset',desc:'Gothic velvet corset top.',img:'https://i.pinimg.com/736x/a2/f6/f9/a2f6f9b428131467297bdc03bdc4d2e5.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Distressed Band Tee',desc:'Grunge band t-shirt with vintage vibe.',img:'https://i.pinimg.com/1200x/2d/c2/e4/2dc2e4d0977e664ea2d50906e8a0efaf.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Velvet Corset',desc:'Gothic velvet corset top.',img:'https://i.pinimg.com/1200x/17/9e/b7/179eb760a3bea2e453d97727e02c1874.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'BRIX TANGNA?',desc:'Gothic velvet corset top.',img:'https://i.pinimg.com/736x/21/2a/cd/212acd3d51dc7661ed91c95e3b70d65c.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Leather Jacket',desc:'Classic black leather jacket.',img:'https://i.pinimg.com/736x/14/00/85/1400858334b68883080c3ac051b324a1.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Hooded Crop Sweatshirt',desc:'Grunge oversized cropped hoodie.',img:'https://i.pinimg.com/1200x/88/97/8c/88978c4bce6182cc9a7f1292f94b0a5b.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Mesh Long Sleeve Top',desc:'See-through mesh top for layered looks.',img:'https://i.pinimg.com/736x/32/ac/f1/32acf1a075dcbbf7e570aa27e26e8eab.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Graphic Hoodie',desc:'Alt hoodie with dark artwork print.',img:'https://i.pinimg.com/736x/57/71/f8/5771f80fcf4fbeb4ec430908c49f483e.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Plaid Blazer',desc:'Y2K gothic style blazer.',img:'https://i.pinimg.com/736x/f8/c2/60/f8c260cbbb0ce01c81e6af801305787d.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Graphic Hoodie',desc:'Alt hoodie with dark artwork print.',img:'https://i.pinimg.com/736x/70/99/da/7099da142458a0e6339649e382824cdf.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Plaid Blazer',desc:'Y2K gothic style blazer.',img:'https://i.pinimg.com/736x/9e/4b/cd/9e4bcdd94755ad3be688ef770b762d3e.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Ripped Denim Jacket',desc:'Distressed denim for grunge aesthetic.',img:'https://i.pinimg.com/736x/f2/2f/5f/f22f5f823846aa19e696ec28aa504712.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Oversized Flannel Shirt',desc:'Cozy grunge flannel for casual nights.',img:'https://i.pinimg.com/1200x/41/80/b8/4180b8e2bd65179a5204b258ef57141e.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Cropped Cardigan',desc:'Y2K alt cropped cardigan.',img:'https://i.pinimg.com/1200x/09/8a/3d/098a3d95e9b0326135a9a6b21f1f50e3.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'gothic inspired Mesh Dress',desc:'Gothic layered red and black mesh dress.',img:'https://i.pinimg.com/736x/16/4b/f0/164bf04f0bdd1201e719b7d7923016a0.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'coqutted top ',desc:'Soft dark coqutte style top fit.',img:'https://i.pinimg.com/1200x/f1/57/24/f157247362b0de80484d95c5d4f1a435.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Velvet Hoodie',desc:'Soft gothic velvet hoodie.',img:'https://i.pinimg.com/1200x/ac/a8/30/aca83049b10d551c2a82e28c222a3a30.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Cropped Tank Top',desc:'Alt style cropped tank.',img:'https://i.pinimg.com/1200x/4f/26/8e/4f268e74e48b6dd7750cbdc78b82083c.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Ripped Hoodie',desc:'Grunge distressed hoodie.',img:'https://i.pinimg.com/736x/ac/96/5b/ac965bc1f9ab6d294485324b9fcf0648.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Oversized Coat',desc:'Long gothic oversized coat.',img:'https://i.pinimg.com/736x/be/53/a7/be53a7a5794810a32d267b918f7d54e4.jpg',originalPrice:1000,price:499},
+      {category:'tops', name:'Plaid Shirt Dress',desc:'Grunge plaid shirt dress.',img:'https://i.pinimg.com/1200x/73/2d/21/732d21ae96b90327737c9fedba04b3ad.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Velvet Mini Dress',desc:'Gothic velvet mini dress.',img:'https://i.pinimg.com/1200x/bf/64/81/bf6481e02abb01c456ebd6006a0e8acf.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Graphic Crop Hoodie',desc:'Alt graphic cropped hoodie.',img:'https://i.pinimg.com/736x/60/b1/4f/60b14fa91f476d88f3115f5f3b7c5df5.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Graphic Crop Hoodie',desc:'Alt graphic cropped hoodie.',img:'https://i.pinimg.com/1200x/30/2f/7c/302f7c34390112a8d112a5df0e237962.jpg',originalPrice:1000,price:599},
+      {category:'tops', name:'Corset Top Dress',desc:'Gothic corset mini dress.',img:'https://i.pinimg.com/736x/67/2d/22/672d226b4c203e053df9736634a7219f.jpg',originalPrice:1000,price:599},
+
+      // bottoms
+      {category:'bottoms', name:'Plaid Mini Skirt',desc:'Alt style plaid skirt.',img:'https://i.pinimg.com/736x/1f/bf/d3/1fbfd3d83910f90e18acaddd4931a71a.jpg',originalPrice:1000,price:499},
+      {category:'bottoms', name:'Vinyl Skirt',desc:'Shiny alt vinyl mini skirt.',img:'https://i.pinimg.com/1200x/c4/ec/82/c4ec82649248439f742c08ce9ba6bea3.jpg',originalPrice:1000,price:499},
+      {category:'bottoms', name:'Cuffed Ripped Jeans',desc:'Streetwear distressed jeans.',img:'https://i.pinimg.com/736x/bf/13/88/bf1388aa7878c8a9851354637b73abdb.jpg',originalPrice:1000,price:599},
+      {category:'bottoms', name:'Cuffed Ripped Jeans',desc:'Streetwear distressed jeans.',img:'https://i.pinimg.com/1200x/71/59/aa/7159aa663a21b2b11fa23525c72b1c12.jpg',originalPrice:1000,price:599},
+      {category:'bottoms', name:'Ripped Shorts',desc:'Casual grunge ripped denim shorts.',img:'https://i.pinimg.com/736x/fe/14/30/fe1430155be8cd789d475120f0c90c22.jpg',originalPrice:1000,price:599},
+      {category:'bottoms', name:'flared Pants',desc:'Alt street style high-waist pants.',img:'https://i.pinimg.com/736x/16/99/40/169940b28e342917191bf5ba14b199bb.jpg',originalPrice:1000,price:599},
+      {category:'bottoms', name:'Skater Skirt',desc:'Plaid skater mini skirt.',img:'https://i.pinimg.com/1200x/6f/53/e4/6f53e4eda20a1db953866dfc6855e7eb.jpg',originalPrice:1000,price:499},
+      {category:'bottoms', name:'Layered Skirt',desc:'Alt layered mini skirt.',img:'https://i.pinimg.com/1200x/90/e4/78/90e478cd12d1fb10f6f1ccdeccf7e84d.jpg',originalPrice:1000,price:599},
+      {category:'bottoms', name:'Plaid Wide Pants',desc:'Grunge wide-leg plaid pants.',img:'https://i.pinimg.com/1200x/15/fc/63/15fc6355fb5b268f98815e5cff309c8d.jpg',originalPrice:1000,price:499},
+      {category:'bottoms', name:'Oversized Jeans',desc:'Alt streetwear oversized jeans.',img:'https://i.pinimg.com/1200x/28/3a/46/283a46c0974135278f9f196fe0f89b6e.jpg',originalPrice:1000,price:499},
+      {category:'bottoms', name:'Plaid Wide Pants',desc:'Grunge wide-leg plaid pants.',img:'https://i.pinimg.com/736x/57/5e/ad/575eadcbb7c81ef4d1f9b99f03d41cf3.jpg',originalPrice:1000,price:499},
+      {category:'bottoms', name:'Oversized Jeans',desc:'Alt streetwear oversized jeans.',img:'https://i.pinimg.com/1200x/28/3a/46/283a46c0974135278f9f196fe0f89b6e.jpg',originalPrice:1000,price:499},
+      {category:'bottoms', name:'Pleated Tartan Pants',desc:'Plaid gothic pants for street style.',img:'https://i.pinimg.com/736x/1d/32/d9/1d32d97dd9b0651e9d90177ed3bb08fd.jpg',originalPrice:1000,price:499},
+
+      // accessories
+      {category:'accessories', name:'Fishnet skull Tights',desc:'Goth punk fishnet skull tights.',img:'https://i.pinimg.com/736x/8f/c7/93/8fc793625327fcf74b674b2efa558119.jpg',originalPrice:1000,price:499},
+      {category:'accessories', name:'Platform Boots',desc:'Chunky gothic platform boots.',img:'https://i.pinimg.com/736x/04/2f/1d/042f1d018232968b0f015fc515ea0fc9.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Chain Belt',desc:'Alt punk chain belt accessory.',img:'https://i.pinimg.com/1200x/b3/26/62/b3266231250087bf2ccdca355b8cb1a2.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Studded Leather Gloves',desc:'Gothic studded fingerless gloves.',img:'https://i.pinimg.com/736x/16/6b/15/166b159541eacd27ceedb168598a9ef6.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Lace-Up Boots',desc:'Gothic lace-up mid-calf boots.',img:'https://i.pinimg.com/1200x/6b/68/71/6b68717c6709ca5a80b77bb2d50f330f.jpg',originalPrice:1000,price:499},
+      {category:'accessories', name:'Stud Earrings Set',desc:'Punk-inspired metallic earrings.',img:'https://i.pinimg.com/736x/fb/24/eb/fb24eb70ec4ccf2342fe2363ec8db47a.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Leather Skirt',desc:'Sleek alt leather mini skirt.',img:'https://i.pinimg.com/736x/38/bb/78/38bb784d7cf00ed4cf23536f73a346d4.jpg',originalPrice:1000,price:499},
+      {category:'accessories', name:'Lace-Up Boots',desc:'Gothic lace-up mid-calf boots.',img:'https://i.pinimg.com/1200x/85/d0/75/85d075beb000ba531a915226e755c7c1.jpg',originalPrice:1000,price:499},
+      {category:'accessories', name:'Stud Earrings Set',desc:'Punk-inspired metallic earrings.',img:'https://i.pinimg.com/1200x/27/75/24/2775249a0f6a700cdae6086dbdc78656.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Gothic Sun Hat',desc:'Wide-brim gothic hat.',img:'https://i.pinimg.com/1200x/1e/63/b5/1e63b55ac0a7d0d794b960cfd33751d5.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Layered Necklace',desc:'Multi-chain gothic necklace set.',img:'https://i.pinimg.com/736x/2d/5c/f6/2d5cf61571ead70d57ffabeb642df4e9.jpg',originalPrice:1000,price:499},
+      {category:'accessories', name:'Combat Boots',desc:' punk combat boots.',img:'https://i.pinimg.com/736x/ad/75/48/ad7548be35425bd086f6940fdaae99cf.jpg',originalPrice:1000,price:499},
+      {category:'accessories', name:'Chain Harness',desc:'Alt punk harness accessory.',img:'https://i.pinimg.com/1200x/96/8b/91/968b91a00aaf2d3211bb714c6bdf8466.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Denim Vest',desc:'Sleeveless distressed denim vest.',img:'https://i.pinimg.com/1200x/af/49/b0/af49b0377824caa385310778ece65d26.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Gothic Ring Set',desc:'Set of silver gothic rings.',img:'https://i.pinimg.com/736x/28/7a/9c/287a9c9d2aae357b872b94f9793f1445.jpg',originalPrice:1000,price:499},
+      {category:'accessories', name:'Studded Belt',desc:'Metallic gothic belt.',img:'https://i.pinimg.com/736x/86/eb/22/86eb2275e691b83ea6c6617a59d2a3e6.jpg',originalPrice:1000,price:499},
+      {category:'accessories', name:'Mesh Crop Top',desc:'Gothic mesh crop top.',img:'https://i.pinimg.com/736x/d3/a2/a7/d3a2a74ec23e95ab216ecc1b9633666c.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Chunky Sneakers',desc:'Y2K inspired chunky sneakers.',img:'https://i.pinimg.com/736x/e7/bd/b2/e7bdb208606144c611cedad013ef436a.jpg',originalPrice:1000,price:499},
+      {category:'accessories', name:'Leather Gloves',desc:'Classic punk leather gloves.',img:'https://i.pinimg.com/736x/9f/46/5a/9f465a7cf5e730f05743f07b9e6b1354.jpg',originalPrice:1000,price:599},
+      {category:'accessories', name:'Chain Bracelet',desc:'Grunge metallic bracelet.',img:'https://i.pinimg.com/1200x/d8/5a/f3/d85af3db57deb6732c71a1d4b299d61e.jpg',originalPrice:1000,price:499},
+      {category:'accessories', name:'Chain Bracelet',desc:'Grunge metallic bracelet.',img:'https://i.pinimg.com/736x/c1/60/82/c160828a1bd617f9705211a0780cd7c9.jpg',originalPrice:1000,price:499}
+    ];
+
+    // ============== DOM targets ==============
+    const productsGrid = document.getElementById('productsGrid');
+    const categoryRow = document.getElementById('categoryRow');
+    const searchInput = document.getElementById('searchInput');
+    const cursorGlow = document.getElementById('cursorGlow');
+
+    // ============== category cover picks ==============
+    const categoryCovers = {
+      all: { label:'View All', img:'https://i.pinimg.com/1200x/5d/c1/84/5dc184a34c679ea5a739030fa6dd1e33.jpg' },
+      tops: { label:'Tops', img: SEED_PRODUCTS.find(p=>p.category==='tops')?.img || SEED_PRODUCTS[0].img },
+      bottoms: { label:'Bottoms', img: SEED_PRODUCTS.find(p=>p.category==='bottoms')?.img || SEED_PRODUCTS[0].img },
+      accessories: { label:'Accessories', img: SEED_PRODUCTS.find(p=>p.category==='accessories')?.img || SEED_PRODUCTS[0].img }
+    };
+
+    function createCategoryCard(key){
+      const data = categoryCovers[key];
+      const el = document.createElement('div');
+      el.className = 'cat-card';
+      el.dataset.cat = key;
+      el.onclick = ()=>setCategory(key);
+      el.style.width = '340px';
+      el.innerHTML = `
+        <div class="bg" style="background-image:url('${data.img}')"></div>
+        <div class="overlay"></div>
+        <div class="label"><span class="skull">☠</span> ${data.label}</div>
+      `;
+      return el;
+    }
+
+    // populate categories (order: tops, bottoms, accessories, all)
+    ['tops','bottoms','accessories','all'].forEach(k=>{
+      categoryRow.appendChild(createCategoryCard(k));
+    });
+
+    // ============== templates & render ==============
+    function cardTemplate(p, idx){
+      return `
+        <article class="product-card" data-idx="${idx}">
+          <img src="${p.img}" alt="${p.name}" loading="lazy" onclick="openQuickView(${idx})"/>
+          <div class="product-info">
+            <div class="product-title neon">${p.name}</div>
+            <div class="muted">${p.desc}</div>
+            <div class="product-meta"><div><span class="line-through-gray">₱${p.originalPrice}</span></div><div class="product-price">₱${p.price}</div></div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderProductsList(list){
+      if(!list || list.length===0){
+        productsGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:rgba(255,255,255,0.6);padding:40px 0">No products found.</div>';
+        return;
+      }
+      productsGrid.innerHTML = list.map((p,i)=>cardTemplate(p,i)).join('');
+    }
+
+    // ============== filtering ==============
+    function setCategory(cat){
+      currentCategory = cat;
+      document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('cat-active'));
+      document.querySelectorAll('.cat-card').forEach(c=>{ if(c.dataset.cat===cat) c.classList.add('cat-active')});
+      applyFilters();
+    }
+
+    function clearSearch(){ searchInput.value=''; applyFilters(); }
+
+    function applyFilters(){
+      const q = (searchInput.value || '').toLowerCase().trim();
+      let list = SEED_PRODUCTS.filter(p=>{
+        const matchesCat = (currentCategory==='all') || (p.category===currentCategory);
+        const matchesQuery = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+      renderProductsList(list);
+    }
+
+    // search debounce
+    let debounceTimer;
+    searchInput.addEventListener('input', ()=>{
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(()=>applyFilters(), 160);
+    });
+
+    // ============== quick view ==============
+    function openQuickView(i){
+      currentProductIndex = i;
+      const p = SEED_PRODUCTS[i];
+      document.getElementById('quickViewImg').src = p.img;
+      document.getElementById('quickViewName').innerText = p.name;
+      document.getElementById('quickViewDesc').innerText = p.desc;
+      document.getElementById('quickViewOriginal').innerText = '₱' + p.originalPrice;
+      document.getElementById('quickViewPrice').innerText = '₱' + p.price;
+      document.getElementById('quickViewModal').style.display = 'flex';
+    }
+    function closeQuickView(){ document.getElementById('quickViewModal').style.display = 'none'; }
+
+    // ============== cart drawer logic ==============
+    function toggleCart(){
+      const drawer = document.getElementById('cartDrawer');
+      drawer.classList.toggle('open');
+      if(drawer.classList.contains('open')) renderCart();
+    }
+
+    function addToCartFromQuickView(){
+      const size = document.getElementById('quickViewSize').value;
+      if(!size){ alert('Select a size'); return; }
+      const p = SEED_PRODUCTS[currentProductIndex];
+      cart.push({...p, size});
+      updateCartBadge();
+      closeQuickView();
+      renderCart();
+      document.getElementById('cartDrawer').classList.add('open');
+    }
+
+    function renderCart(){
+      const listEl = document.getElementById('cartItemsList');
+      listEl.innerHTML = '';
+      let subtotal = 0;
+      cart.forEach((c,i)=>{
+        subtotal += c.price;
+        const item = document.createElement('div');
+        item.style.display='flex';
+        item.style.justifyContent='space-between';
+        item.style.alignItems='center';
+        item.style.marginBottom='10px';
+        item.innerHTML = `<div style="max-width:68%"><div style="font-weight:700">${c.name}</div><div style="font-size:12px;color:rgba(255,255,255,0.6)">Size: ${c.size}</div></div>
+                          <div><div style="font-weight:700">₱${c.price}</div><button style="margin-top:6px;background:none;border:none;color:#ff8;cursor:pointer" onclick="removeFromCart(${i})">Remove</button></div>`;
+        listEl.appendChild(item);
+      });
+
+      const city = document.getElementById('citySelect')?.value;
+      const shipping = city ? (SHIPPING_RATES[city] || 0) : 0;
+      let total = subtotal + shipping;
+      if(FIRST_ORDER) total = Math.floor(total * 0.7);
+
+      document.getElementById('cartShipping').innerText = shipping;
+      document.getElementById('cartTotal').innerText = total;
+    }
+
+    function removeFromCart(idx){
+      cart.splice(idx,1);
+      updateCartBadge();
+      renderCart();
+    }
+
+    function updateCartBadge(){
+      document.getElementById('cartBadge').innerText = cart.length;
+    }
+
+    function proceedToCheckout(){
+      document.getElementById('cartDrawer').classList.remove('open');
+      document.getElementById('checkoutModal').style.display = 'flex';
+      updateCheckoutTotal();
+    }
+
+    // ============== checkout submission (EmailJS) ==============
+    function closeCheckout(){ document.getElementById('checkoutModal').style.display='none'; }
+    function updateShipping(){ updateCheckoutTotal(); }
+    function updateCheckoutTotal(){
+      let subtotal = cart.reduce((a,c)=>a + (c.price || 0), 0);
+      let shipping = document.getElementById('citySelect').value ? SHIPPING_RATES[document.getElementById('citySelect').value] : 0;
+      let total = subtotal + shipping;
+      if(FIRST_ORDER) total = Math.floor(total * 0.7);
+      document.getElementById('shippingFee').innerText = shipping;
+      document.getElementById('checkoutTotal').innerText = total;
+      document.getElementById('cartShipping').innerText = shipping;
+      document.getElementById('cartTotal').innerText = total;
+    }
+
+    document.getElementById('checkoutForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const form = e.target;
+      const orderDetails = cart.map(c=>`${c.name} (${c.size}) - ₱${c.price}`).join('\\n');
+      const data = {
+        to_email: 'yukkiwolfhard@gmail.com',
+        name: form.name.value,
+        email: form.email.value,
+        phone: form.phone.value,
+        address: form.address.value,
+        city: form.city.value,
+        order: orderDetails,
+        total: document.getElementById('checkoutTotal').innerText
+      };
+      emailjs.send('YOUR_SERVICE_ID','YOUR_TEMPLATE_ID',data)
+        .then(res=>{
+          alert('Order sent!');
+          cart = [];
+          updateCartBadge();
+          FIRST_ORDER = false;
+          closeCheckout();
+          renderCart();
+        })
+        .catch(err=>{
+          console.error(err);
+          alert('There was an error sending your order. Check console.');
+        });
+    });
+
+    // ============== mouse-follow glow behavior ==============
+    (function cursorGlowBehavior(){
+      let timerHide;
+      document.addEventListener('mousemove', e=>{
+        const g = cursorGlow;
+        g.style.left = e.clientX + 'px';
+        g.style.top = e.clientY + 'px';
+        // expand slightly on move
+        g.classList.remove('small','hidden');
+        g.style.transform = 'translate(-50%,-50%) scale(1)';
+        clearTimeout(timerHide);
+        timerHide = setTimeout(()=>{ g.classList.add('small'); }, 160);
+      });
+      // hide on mouseleave (when leaving window)
+      document.addEventListener('mouseleave', ()=> cursorGlow.classList.add('hidden'));
+      document.addEventListener('mouseenter', ()=> cursorGlow.classList.remove('hidden'));
+      // smaller on touch devices
+      window.addEventListener('touchstart', ()=> cursorGlow.classList.add('hidden'));
+    })();
+
+    // ============== subtle interactive glow when hovering items (native CSS handles most) ==============
+    // add small ripple on mouseover products for extra effect
+    document.addEventListener('mouseover', (e)=>{
+      const p = e.target.closest('.product-card, .cat-card');
+      if(p) {
+        p.style.transition = 'transform .18s ease, box-shadow .18s ease';
+      }
+    });
+
+    // ============== init UI ==============
+    // default category active
+    document.querySelectorAll('.cat-card').forEach(c=>{ if(c.dataset.cat==='all') c.classList.add('cat-active') });
+    applyFilters();
+    updateCartBadge();
+  </script>
+</body>
+</html>
